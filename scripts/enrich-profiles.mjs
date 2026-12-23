@@ -46,22 +46,21 @@ const clean = (v) => {
 function after(text, label, stopLabels) {
   const i = text.toLowerCase().indexOf(label.toLowerCase());
   if (i === -1) return null;
-  let rest = text.slice(i + label.length);
+  // Labels often sit in their own table cell: "Label | value | Next | ...".
+  let rest = text.slice(i + label.length).replace(/^[\s|]+/, '');
   let end = rest.length;
   for (const s of stopLabels) {
     const j = rest.toLowerCase().indexOf(s.toLowerCase());
     if (j !== -1 && j < end) end = j;
   }
   const pipe = rest.indexOf(' | ');
-  // Only use pipe as terminator if it comes before any stop label and the
-  // segment before it is non-empty (labels often sit in their own cell).
-  if (pipe !== -1 && pipe < end && rest.slice(0, pipe).trim()) end = pipe;
+  if (pipe !== -1 && pipe < end) end = pipe;
   return clean(rest.slice(0, end));
 }
 
 const phone = (v) => {
   if (!v) return null;
-  const m = String(v).replace(/[^\d+]/g, '');
+  const m = String(v).replace(/[^\d+]/g, '').replace(/\+$/, '');
   return m.replace(/\D/g, '').length >= 6 ? m : null;
 };
 const intOrNull = (v) => {
@@ -110,7 +109,7 @@ export function parseDetailed(html) {
     head_provider: clean(after(t, 'Facility Head Provider',
       ['Facility Type', 'Facility Head Post', 'Physical Structure'])),
     head_post: clean(after(t, 'Facility Head Post',
-      ['Physical Structure', 'Latest Bed Count'])),
+      ['Physical Structure', 'Latest Bed Count', 'Facility Infrastructure', 'Facility Type'])),
   };
 }
 
