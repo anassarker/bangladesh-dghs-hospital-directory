@@ -17,9 +17,7 @@ not_found_handling = "single-page-application"
 [[d1_databases]]
 binding = "DB"
 database_name = "dghs-hospital-directory"
-# PLACEHOLDER — replace with the real ID printed by:
-#   wrangler d1 create dghs-hospital-directory
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+database_id = "8913aa61-ff4c-45ab-9fe8-2fe28b72deef"
 migrations_dir = "migrations"
 
 # Scheduled sync check (daily 03:00 UTC). The handler only writes
