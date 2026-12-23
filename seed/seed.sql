@@ -1,0 +1,6 @@
+-- Production seed: INTENTIONALLY EMPTY.
+-- No hospital data is fabricated in this repository. Real records come from
+-- official DGHS/MOHFW sources and are loaded with either:
+--   1. Admin dashboard -> Import / Export (CSV/Excel/JSON, with conflict review), or
+--   2. node scripts/import-hospitals.mjs <verified-data.csv>  (generates SQL)
+-- See DATA_SOURCES.md and DATA_VERIFICATION.md.

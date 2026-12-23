@@ -1,0 +1,46 @@
+# Bangladesh DGHS Hospital Directory — Cloudflare Worker + D1 + static assets.
+# The Worker serves the built React app (dist/) and the /api/* backend.
+# See DEPLOYMENT_GUIDE.md. NEVER commit real secrets here; use
+# `wrangler secret put <NAME>` or GitHub Actions secrets.
+
+name = "bangladesh-dghs-hospital-directory"
+main = "worker/src/index.ts"
+compatibility_date = "2025-06-01"
+
+# Serve the Vite build output as static assets; unmatched paths fall back
+# to index.html for the SPA (API routes are handled by the Worker first).
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+not_found_handling = "single-page-application"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "dghs-hospital-directory"
+# PLACEHOLDER — replace with the real ID printed by:
+#   wrangler d1 create dghs-hospital-directory
+database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+migrations_dir = "migrations"
+
+# Scheduled sync check (daily 03:00 UTC). The handler only writes
+# proposed_changes for admin review; it never auto-publishes contact data.
+[triggers]
+crons = ["0 3 * * *"]
+
+[vars]
+# Official DGHS source pages checked by the scheduled sync (reachability +
+# optional structured feed). These are public pages; the sync does not
+# bypass CAPTCHA/login and does not scrape behind access controls.
+DGHS_FACILITY_REGISTRY_URL = "https://hris.mohfw.gov.bd/public/facility-registry"
+DGHS_FACILITY_HEAD_URL = "https://old.dghs.gov.bd/dghs_website/facilityHeadContactInformation.php"
+DGHS_CLASSIFICATION_URL = "https://hospitaldghs.gov.bd/list-of-2ndary-tertiary-level-hospital/"
+# Optional: URL of a JSON/CSV feed of hospital records (same columns as the
+# CSV import) to diff against the database. Leave empty to disable diffing;
+# the cron then only logs source reachability and no-ops safely.
+DGHS_SYNC_FEED_URL = ""
+# Set to "true" only behind HTTPS in production (default). For local
+# `wrangler dev` over plain http you may set "false" in .dev.vars instead.
+COOKIE_SECURE = "true"
+
+[observability]
+enabled = true
