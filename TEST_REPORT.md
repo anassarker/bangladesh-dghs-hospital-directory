@@ -94,3 +94,14 @@ rows), admin created via `scripts/create-admin.mjs`. Verified with curl:
   WAF/rate-limit rules (see DEPLOYMENT_GUIDE).
 - Search uses SQL `LIKE` (parameterized) — fine at ~700 rows; revisit FTS5
   if the dataset grows by orders of magnitude.
+
+## Deployment record (2026-12-23)
+- GitHub repository (public): https://github.com/anassarker/bangladesh-dghs-hospital-directory
+- Live site: https://bangladesh-dghs-hospital-directory.anassarker500.workers.dev
+- Cloudflare D1 database: dghs-hospital-directory (id in wrangler.toml; not a secret)
+- Migrations applied to remote D1; 676 hospitals loaded (changes: 676).
+- Worker deployed with Wrangler; daily cron trigger 0 3 * * * active.
+- Auto-deploy: Cloudflare Workers Builds connected to the GitHub repo, branch main,
+  build `npm run build`, deploy `npx wrangler deploy`. Pushes to main deploy automatically.
+- Live verification 2026-12-23: homepage HTTP 200; /api/stats total 676, active 676,
+  missing phone 50, missing email 26, missing head name 50, missing beds 246.

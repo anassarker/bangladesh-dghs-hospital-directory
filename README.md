@@ -86,3 +86,7 @@ node scripts/import-hospitals.mjs data/hris-hospitals.csv   # -> seed/generated-
 [DATA_VERIFICATION.md](DATA_VERIFICATION.md) ·
 [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md) · [ADMIN_GUIDE.md](ADMIN_GUIDE.md) ·
 [TEST_REPORT.md](TEST_REPORT.md)
+
+**Live site:** https://bangladesh-dghs-hospital-directory.anassarker500.workers.dev
+
+**Repository:** https://github.com/anassarker/bangladesh-dghs-hospital-directory
