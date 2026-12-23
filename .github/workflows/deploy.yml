@@ -5,9 +5,10 @@ name: Deploy to Cloudflare
 #   CLOUDFLARE_API_TOKEN   - API token with Workers + D1 edit permissions
 #   CLOUDFLARE_ACCOUNT_ID  - your Cloudflare account ID
 # No real secrets are committed to this repository.
+# Primary auto-deploy is Cloudflare Workers Builds (connected to this repo,
+# branch main): every push to main builds and deploys automatically.
+# This workflow is a manual fallback only (requires the secrets below).
 on:
-  push:
-    branches: [main]
   workflow_dispatch:
 jobs:
   deploy:
