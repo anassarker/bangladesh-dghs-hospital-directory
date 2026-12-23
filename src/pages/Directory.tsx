@@ -4,7 +4,7 @@ import { ErrorBox, HospitalTable, Loading, Pagination } from '../components/ui';
 import type { ListResponse } from '../types';
 
 interface Filters { divisions: string[]; districts: string[]; upazilas: string[]; categories: string[] }
-interface Hierarchy { divisions: { name: string; districts: { name: string; upazilas: { name: string }[] }[] }[] }
+interface Hierarchy { divisions: { name: string; count: number; districts: { name: string; count: number; upazilas: { name: string; count: number }[] }[] }[] }
 
 export default function Directory({ initialQ, initialDivision = '', initialDistrict = '', initialUpazila = '' }: { initialQ: string; initialDivision?: string; initialDistrict?: string; initialUpazila?: string }) {
   const [q, setQ] = useState(initialQ);
@@ -34,14 +34,31 @@ export default function Directory({ initialQ, initialDivision = '', initialDistr
   // Debounce search/filter changes; reset to page 1 handled by setters below.
   useEffect(() => { const t = setTimeout(load, 250); return () => clearTimeout(t); }, [load]);
 
-  const select = (label: string, value: string, set: (v: string) => void, options: string[]) => (
+  const select = (label: string, value: string, set: (v: string) => void,
+    options: { value: string; label: string }[], allLabel = 'All', disabled = false) => (
     <label className="block text-xs font-medium text-slate-500">{label}
-      <select value={value} onChange={(e) => { set(e.target.value); setPage(1); }} className="mt-1">
-        <option value="">All</option>
-        {options.map((o) => <option key={o} value={o}>{o}</option>)}
+      <select value={value} disabled={disabled}
+        onChange={(e) => { set(e.target.value); setPage(1); }}
+        className="mt-1 disabled:cursor-not-allowed disabled:bg-slate-100 disabled:text-slate-400">
+        <option value="">{allLabel}</option>
+        {options.map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
       </select>
     </label>
   );
+
+  // Cascading area dropdowns: Division -> its Districts -> its Upazilas.
+  const divisionOptions = (hierarchy?.divisions ?? []).map((d) => ({
+    value: d.name, label: `${d.name} (${d.count})`,
+  }));
+  const selectedDivision = hierarchy?.divisions.find((d) => d.name === division);
+  const districtOptions = (selectedDivision?.districts ?? []).map((d) => ({
+    value: d.name, label: `${d.name} (${d.count})`,
+  }));
+  const selectedDistrict = selectedDivision?.districts.find((d) => d.name === district)
+    ?? hierarchy?.divisions.flatMap((d) => d.districts).find((d) => d.name === district);
+  const upazilaOptions = (selectedDistrict?.upazilas ?? [])
+    .filter((u) => u.name !== 'Not Available')
+    .map((u) => ({ value: u.name, label: `${u.name} (${u.count})` }));
 
   return (
     <div className="space-y-4">
@@ -52,17 +69,20 @@ export default function Directory({ initialQ, initialDivision = '', initialDistr
           <input className="mt-1" value={q} placeholder="e.g. Dhaka Medical, facility code, 02-…"
             onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         </label>
-        {select('Division', division, (v) => { setDivision(v); setDistrict(''); setUpazila(''); }, filters?.divisions ?? [])}
-        {select('District', district, (v) => { setDistrict(v); setUpazila(''); },
-          division && hierarchy
-            ? (hierarchy.divisions.find((d) => d.name === division)?.districts.map((d) => d.name) ?? [])
-            : filters?.districts ?? [])}
-        {select('Upazila', upazila, setUpazila,
-          district && hierarchy
-            ? (hierarchy.divisions.flatMap((d) => d.districts).find((d) => d.name === district)
-                ?.upazilas.map((u) => u.name).filter((n) => n !== 'Not Available') ?? [])
-            : filters?.upazilas ?? [])}
-        {select('Hospital type / category', category, setCategory, filters?.categories ?? [])}
+        {select('Division (বিভাগ)', division,
+          (v) => { setDivision(v); setDistrict(''); setUpazila(''); },
+          divisionOptions, 'All divisions')}
+        {select('District (জেলা)', district,
+          (v) => { setDistrict(v); setUpazila(''); },
+          districtOptions,
+          division ? `All districts of ${division}` : 'Age division select korun',
+          !division)}
+        {select('Upazila (উপজেলা)', upazila, setUpazila,
+          upazilaOptions,
+          district ? `All upazilas of ${district}` : 'Age district select korun',
+          !district)}
+        {select('Hospital type / category', category, setCategory,
+          (filters?.categories ?? []).map((c) => ({ value: c, label: c })))}
         <label className="block text-xs font-medium text-slate-500">Status
           <select className="mt-1" value={active} onChange={(e) => { setActive(e.target.value); setPage(1); }}>
             <option value="">All</option><option value="1">Active</option><option value="0">Inactive</option>
