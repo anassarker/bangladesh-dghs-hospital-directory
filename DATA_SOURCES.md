@@ -1,8 +1,9 @@
 # Data Sources
 
-Official sources only. No fabricated records are bundled with this codebase
-(`seed/seed.sql` is intentionally empty; `seed/test-fixtures.sql` is clearly
-marked TEST data for local development only).
+Official sources only. No fabricated records. The bundled dataset
+(`data/hospitals-enriched.csv` / `.json`, 676 hospitals, collected
+2026-12-23) comes from sources 1 and 4 below; `seed/test-fixtures.sql` is
+clearly marked TEST data for local development only.
 
 ## 1. MOHFW HRIS Facility Registry (primary)
 - Public grid: https://hris.mohfw.gov.bd/public/facility-registry
@@ -29,14 +30,36 @@ marked TEST data for local development only).
 
 ## 2. DGHS Facility Head Contact Information
 https://old.dghs.gov.bd/dghs_website/facilityHeadContactInformation.php
-Cross-reference for `head_name`, `head_designation`, `head_official_phone`.
-Match by facility code/ID where possible; unmatched rows are reviewed
-manually. Only official institutional contacts are published — personal
-emails/phones are excluded.
+**Unreachable on 2026-12-23** (host-wide connection resets from multiple
+browsers; no CAPTCHA/login bypass attempted). Head information therefore
+comes from source 4. Retry this source when the host responds; only
+official institutional contacts may be published — personal emails/phones
+are excluded (the page is known to mix in personal Gmail/mobiles).
+
+## 4. Public facility profiles (hrm.dghs.gov.bd) — enrichment
+`https://hrm.dghs.gov.bd/public/facility-registry/facilities/{id}/profile`
+and `?tab=detailed-information` serve the same registry profiles publicly
+(the hris.mohfw.gov.bd mirror redirects profiles to login).
+`scripts/enrich-profiles.mjs` (polite, cached, resumable) adds per hospital:
+head name + designation, facility mobile / official contact and land phone
+(→ `hospital_phone`), mailing address, latest/approved bed count, and the
+profile last-updated date (→ `last_verified_at`). Personal emails are never
+imported; `official_email` only from the registry or `@*.dghs.gov.bd` /
+`@*.gov.bd` addresses. `head_official_phone` stays NULL unless a source
+explicitly labels a number as the head's official contact.
+2026-12-23 run: 676/676 enriched — head 676, phone 626, mailing address
+597 (79 administrative-location only), beds 430, email 648.
 
 ## 3. DGHS Hospital Classification
 https://hospitaldghs.gov.bd/list-of-2ndary-tertiary-level-hospital/
-Secondary/tertiary classification + bed capacity where listed.
+15 PDF lists inspected 2026-12-23: bed-capacity lists (10-bed 17, 20-bed
+32, 31-bed 266, 50-bed 158, 100-bed 31, 150-bed 1, 200-bed 1, 250-300-bed
+26, 500-bed General 2, 500-bed MC 11, 1500-bed old MC 7; fields name/
+division/district/upazila/beds, 2020 uploads), District Hospital PDF
+(68 entries) and Tertiary PDF (25) with facility code + official email +
+phone/mobile (2019 uploads — cross-check only, marked unverified), and
+Bangla medical-college (25 rows) / district-sadar (62 rows) name lists
+updated 2024-06-09.
 
 ## Scheduled sync (honest scope)
 The Worker cron (daily 03:00 UTC, `wrangler.toml`) checks reachability of the

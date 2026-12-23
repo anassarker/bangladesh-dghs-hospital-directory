@@ -6,10 +6,13 @@ DGHS/MOHFW sources. Missing information is shown as **"Not Available"** —
 never fabricated. Only publicly published official institutional contact
 information is displayed; personal contacts are excluded.
 
-**Status:** application code complete and tested locally (see
-[TEST_REPORT.md](TEST_REPORT.md)). **Not yet deployed** and **no real hospital
-data is bundled** — data import and deployment require the project owner's
-GitHub/Cloudflare accounts (see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)).
+**Status:** application complete and tested locally with the real dataset
+(see [TEST_REPORT.md](TEST_REPORT.md)). **676 DGHS hospitals** imported
+2026-12-23 from the official registry (all 8 divisions, all 64 districts)
+and enriched from public facility profiles; dataset in `data/`
+(`hospitals-enriched.csv` / `.json`). **Not yet deployed** — deployment
+requires the project owner's GitHub/Cloudflare accounts
+(see [DEPLOYMENT_GUIDE.md](DEPLOYMENT_GUIDE.md)).
 
 ## Stack
 

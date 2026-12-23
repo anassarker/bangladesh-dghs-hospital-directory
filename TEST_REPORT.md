@@ -5,7 +5,8 @@ Date: 2026-12-23. Only results actually run are listed; anything not run is
 marked NOT TESTED.
 
 ## Automated unit tests — PASS
-`npm test` (vitest): **19/19 tests passed** in `tests/core.test.ts`:
+`npm test` (vitest): **22/22 tests passed** (`tests/core.test.ts` 19 +
+`tests/enrich.test.ts` 3 profile-parser tests):
 - Validation: name_en required, unknown fields dropped, bad email/phone/
   beds/status/source_url rejected, is_active normalisation, partial updates.
 - Auth: PBKDF2 hash/verify, wrong password rejected, salts differ, token
@@ -35,8 +36,24 @@ Hospital), invalid email dropped, administrative address labelled, quality
 report + CSV/JSON emitted. `scripts/import-hospitals.mjs` on that CSV:
 2 accepted, missing-field report correct, `ON CONFLICT(facility_code)
 DO NOTHING` SQL generated.
-**Live HRIS crawl: NOT RUN** in this build phase (data collection is a
-separate step; the endpoint's existence/shape comes from verified research).
+**Live HRIS crawl: PASS (2026-12-23).** Full registry read: 790 pages,
+39,455 rows, **676 included, 0 duplicates**. By category: Upazila Health
+Complex 434, District/General 60, 20-bed 43, Medical College Hospital 37,
+10-bed 15, Trauma Center 14, Specialized 13, Chest Disease 13,
+Postgraduate Institute & Hospital 10, 31-bed 8, General (non-district) 6,
+Infectious Disease 5, Leprosy 4, 30-bed 3, 50-bed 3, Specialized Health
+Center 3, Dental College 2, Alternative Medicine 2, 25-bed 1. Excluded
+types verified non-DGHS/private per-row (Other Hospital = No Agency;
+Special Purpose Hospital mostly private). All 8 divisions, all 64
+districts. Missing after registry only: email 28, upazila 18.
+
+## Profile enrichment (live) — PASS
+`scripts/enrich-profiles.mjs` against public hrm.dghs.gov.bd profiles:
+676/676 enriched, 0 failures — head name 676, hospital phone 626, mailing
+address 597, bed capacity 430, official email 648, profile verification
+date 676. A parser bug found on real profiles (table-cell layout) was
+fixed and re-verified before the full run. Known source-data issues kept
+as-is and flagged: 4 placeholder phones `01700000000`, 1 short landline.
 
 ## End-to-end API (wrangler dev + local D1, TEST fixtures) — PASS
 Migrations applied (27 commands), `seed/test-fixtures.sql` loaded (3 TEST
@@ -60,8 +77,12 @@ rows), admin created via `scripts/create-admin.mjs`. Verified with curl:
 ## NOT TESTED / limitations
 - **Deployment**: not deployed (no GitHub/Cloudflare accounts used in this
   phase); GitHub Actions workflows are written but unrun.
-- **Real data**: no real hospital records imported; counts/quality of the
-  ~700-record dataset are unknown until the HRIS pull + verification run.
+- **Real data in local D1: PASS.** Fresh local D1: migration applied,
+  676 INSERTs loaded, verified COUNT=676 / 64 districts / 8 divisions /
+  50 missing phone. `wrangler dev` with real data: `/api/stats` totals
+  correct (676 total, missing phone 50, email 28, beds 246), search and
+  division+category filter return real records, homepage 200,
+  unauthenticated admin 401, admin login + CSV export 200 (677 lines).
 - Excel import/export is implemented in the browser (SheetJS) and typechecks/
   builds, but was not exercised in a real browser in this phase; CSV path was
   tested end-to-end.

@@ -1,0 +1,11 @@
+{
+  "generated_at": "2026-12-23T07:46:35.583Z",
+  "total": 676,
+  "enriched": 676,
+  "failed": 0,
+  "with_head": 676,
+  "with_phone": 626,
+  "with_address": 597,
+  "with_beds": 430,
+  "with_email": 648
+}

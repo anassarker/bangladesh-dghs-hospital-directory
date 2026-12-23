@@ -9,4 +9,5 @@ dist/
 .DS_Store
 seed/generated-*.sql
 
-data/
+data/cache/
+data/*.log
