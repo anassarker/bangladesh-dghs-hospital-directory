@@ -238,6 +238,30 @@ async function handleApi(req: Request, env: Env, url: URL): Promise<Response> {
       upazilas: await distinct('upazila'), categories: await distinct('category') });
   }
 
+  // Division -> District -> Upazila hierarchy with hospital counts, for
+  // browsing hospitals by administrative area.
+  if (method === 'GET' && path === '/api/meta/hierarchy') {
+    const rows = (await env.DB.prepare(
+      `SELECT division, district, upazila, COUNT(*) AS n FROM hospitals
+       WHERE archived_at IS NULL AND is_active = 1
+       GROUP BY division, district, upazila
+       ORDER BY division, district, upazila`).all()).results as
+      { division: string; district: string; upazila: string | null; n: number }[];
+    type Up = { name: string; count: number };
+    type Dist = { name: string; count: number; upazilas: Up[] };
+    type Div = { name: string; count: number; districts: Dist[] };
+    const divisions: Div[] = [];
+    for (const r of rows) {
+      let div = divisions.find((d) => d.name === r.division);
+      if (!div) { div = { name: r.division, count: 0, districts: [] }; divisions.push(div); }
+      let dist = div.districts.find((d) => d.name === r.district);
+      if (!dist) { dist = { name: r.district, count: 0, upazilas: [] }; div.districts.push(dist); }
+      dist.upazilas.push({ name: r.upazila ?? 'Not Available', count: r.n });
+      dist.count += r.n; div.count += r.n;
+    }
+    return json({ divisions });
+  }
+
   // ---------- Auth ----------
   if (method === 'POST' && path === '/api/auth/login') {
     if (rateLimited(`login:${ip}`, 10, 5 * 60_000)) return err('Too many login attempts', 429);

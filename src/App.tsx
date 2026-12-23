@@ -3,6 +3,7 @@ import Home from './pages/Home';
 import Directory from './pages/Directory';
 import Detail from './pages/Detail';
 import Stats from './pages/Stats';
+import Browse from './pages/Browse';
 const Admin = lazy(() => import('./pages/Admin')); // code-split: pulls in xlsx
 
 // Hash routing: works on Cloudflare Pages/Workers static assets with no
@@ -23,9 +24,11 @@ export default function App() {
   const params = new URLSearchParams(query ?? '');
   const hospitalMatch = path.match(/^\/hospital\/(.+)$/);
 
+  // Admin is intentionally not in the public navigation; the panel is
+  // reachable only by its direct URL (#/admin) and still requires login.
   const nav = [
     ['#/', 'Home'], ['#/directory', 'Directory'],
-    ['#/stats', 'Statistics'], ['#/admin', 'Admin'],
+    ['#/browse', 'Division / District'], ['#/stats', 'Statistics'],
   ] as const;
 
   return (
@@ -52,11 +55,12 @@ export default function App() {
 
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6">
         {path === '/' && <Home />}
-        {path === '/directory' && <Directory key={params.get('q') ?? ''} initialQ={params.get('q') ?? ''} />}
+        {path === '/directory' && <Directory key={hash} initialQ={params.get('q') ?? ''} initialDivision={params.get('division') ?? ''} initialDistrict={params.get('district') ?? ''} initialUpazila={params.get('upazila') ?? ''} />}
+        {path === '/browse' && <Browse />}
         {hospitalMatch && <Detail id={decodeURIComponent(hospitalMatch[1])} />}
         {path === '/stats' && <Stats />}
         {path === '/admin' && <Suspense fallback={<p className="py-10 text-center text-slate-500">Loading…</p>}><Admin /></Suspense>}
-        {!['/', '/directory', '/stats', '/admin'].includes(path) && !hospitalMatch && (
+        {!['/', '/directory', '/browse', '/stats', '/admin'].includes(path) && !hospitalMatch && (
           <p className="py-16 text-center text-slate-500">Page not found. <a className="text-brand-700 underline" href="#/">Go home</a></p>
         )}
       </main>

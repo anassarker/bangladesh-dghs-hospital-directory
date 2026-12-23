@@ -4,21 +4,23 @@ import { ErrorBox, HospitalTable, Loading, Pagination } from '../components/ui';
 import type { ListResponse } from '../types';
 
 interface Filters { divisions: string[]; districts: string[]; upazilas: string[]; categories: string[] }
+interface Hierarchy { divisions: { name: string; districts: { name: string; upazilas: { name: string }[] }[] }[] }
 
-export default function Directory({ initialQ }: { initialQ: string }) {
+export default function Directory({ initialQ, initialDivision = '', initialDistrict = '', initialUpazila = '' }: { initialQ: string; initialDivision?: string; initialDistrict?: string; initialUpazila?: string }) {
   const [q, setQ] = useState(initialQ);
-  const [division, setDivision] = useState('');
-  const [district, setDistrict] = useState('');
-  const [upazila, setUpazila] = useState('');
+  const [division, setDivision] = useState(initialDivision);
+  const [district, setDistrict] = useState(initialDistrict);
+  const [upazila, setUpazila] = useState(initialUpazila);
   const [category, setCategory] = useState('');
   const [active, setActive] = useState('');
   const [page, setPage] = useState(1);
   const [result, setResult] = useState<ListResponse | null>(null);
   const [filters, setFilters] = useState<Filters | null>(null);
+  const [hierarchy, setHierarchy] = useState<Hierarchy | null>(null);
   const [error, setError] = useState('');
   const pageSize = 25;
 
-  useEffect(() => { api<Filters>('/api/meta/filters').then(setFilters).catch(() => {}); }, []);
+  useEffect(() => { api<Filters>('/api/meta/filters').then(setFilters).catch(() => {}); api<Hierarchy>('/api/meta/hierarchy').then(setHierarchy).catch(() => {}); }, []);
 
   const load = useCallback(async () => {
     setError('');
@@ -50,9 +52,16 @@ export default function Directory({ initialQ }: { initialQ: string }) {
           <input className="mt-1" value={q} placeholder="e.g. Dhaka Medical, facility code, 02-…"
             onChange={(e) => { setQ(e.target.value); setPage(1); }} />
         </label>
-        {select('Division', division, setDivision, filters?.divisions ?? [])}
-        {select('District', district, setDistrict, filters?.districts ?? [])}
-        {select('Upazila', upazila, setUpazila, filters?.upazilas ?? [])}
+        {select('Division', division, (v) => { setDivision(v); setDistrict(''); setUpazila(''); }, filters?.divisions ?? [])}
+        {select('District', district, (v) => { setDistrict(v); setUpazila(''); },
+          division && hierarchy
+            ? (hierarchy.divisions.find((d) => d.name === division)?.districts.map((d) => d.name) ?? [])
+            : filters?.districts ?? [])}
+        {select('Upazila', upazila, setUpazila,
+          district && hierarchy
+            ? (hierarchy.divisions.flatMap((d) => d.districts).find((d) => d.name === district)
+                ?.upazilas.map((u) => u.name).filter((n) => n !== 'Not Available') ?? [])
+            : filters?.upazilas ?? [])}
         {select('Hospital type / category', category, setCategory, filters?.categories ?? [])}
         <label className="block text-xs font-medium text-slate-500">Status
           <select className="mt-1" value={active} onChange={(e) => { setActive(e.target.value); setPage(1); }}>
