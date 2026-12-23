@@ -76,7 +76,7 @@ DATA_VERIFICATION.md.
 
 ## Deployment record (2026-12-23)
 - GitHub repository (public): https://github.com/anassarker/bangladesh-dghs-hospital-directory
-- Live site: https://bangladesh-dghs-hospital-directory.anassarker500.workers.dev
+- Live site: https://bangladesh-dghs-hospital-directory.dghs-bd.workers.dev
 - Cloudflare D1 database: dghs-hospital-directory (id in wrangler.toml; not a secret)
 - Migrations applied to remote D1; 676 hospitals loaded (changes: 676).
 - Worker deployed with Wrangler; daily cron trigger 0 3 * * * active.
