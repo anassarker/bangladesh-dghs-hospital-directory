@@ -31,8 +31,8 @@ export default function Stats() {
       <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
         <StatCard label="Total hospitals" value={t.total ?? 0} />
         <StatCard label="Active" value={t.active ?? 0} />
-        <StatCard label="Verified" value={t.verified ?? 0} />
-        <StatCard label="Awaiting verification" value={(t.total ?? 0) - (t.verified ?? 0)} />
+        <StatCard label="Admin-verified" value={t.verified ?? 0} />
+        <StatCard label="Awaiting admin verification" value={(t.total ?? 0) - (t.verified ?? 0)} />
       </section>
       <section className="grid gap-4 lg:grid-cols-2">
         <BarList title="By division" rows={s.byDivision} />

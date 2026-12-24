@@ -31,7 +31,7 @@ export default function Detail({ id }: { id: string }) {
     ['Upazila', show(h.upazila)],
     ['Address', show(h.address)],
     ['Verification status', h.verification_status],
-    ['Last verified', show(h.last_verified_at)],
+    ['Official profile last updated', show(h.last_verified_at)],
     ['Last updated', h.updated_at],
   ];
   return (

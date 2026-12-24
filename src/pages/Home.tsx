@@ -31,7 +31,7 @@ export default function Home() {
         <h1 className="text-3xl font-bold sm:text-4xl">Bangladesh DGHS Hospital Directory</h1>
         <p className="mx-auto mt-3 max-w-2xl text-brand-100">
           Searchable directory of hospitals under the Directorate General of Health Services,
-          built from official DGHS/MOHFW sources. Unverified or missing information is shown
+          built from official DGHS/MOHFW sources. Missing information is shown
           as “Not Available” — never guessed.
         </p>
         <form onSubmit={search} className="mx-auto mt-6 flex max-w-xl gap-2">
@@ -49,7 +49,7 @@ export default function Home() {
           <section className="grid grid-cols-2 gap-4 lg:grid-cols-4">
             <StatCard label="Registered hospitals in this directory" value={stats.totals?.total ?? 0} />
             <StatCard label="Active" value={stats.totals?.active ?? 0} />
-            <StatCard label="Verified records" value={stats.totals?.verified ?? 0} />
+            <StatCard label="From official DGHS sources" value={stats.totals?.total ?? 0} />
             <StatCard label="Divisions covered" value={stats.byDivision.filter((d) => d.label !== 'Not Available').length} />
           </section>
           <section className="grid gap-4 lg:grid-cols-3">
